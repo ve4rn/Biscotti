@@ -1,0 +1,26 @@
+{
+  "name": "biscotti",
+  "version": "1.0.0",
+  "description": "A Discord bot for christmas events.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "start": "node index.js"
+  },
+  "keywords": [
+    "bot",
+    "discord",
+    "discord.js"
+  ],
+  "author": "ve4rn",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "discord.js": "^14.22.1",
+    "dotenv": "^16.4.7",
+    "prisma": "^6.4.1",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @db.Text
+  createdAt DateTime @default(now())
+
+  sugar  Sugar?
+  xp     UserXp?
+  house  House?
+  lastAventClaim DateTime?
+  lastDailySugarAt DateTime?
+  lastStealAt DateTime?
+
+  items         Item[]
+  purchases     Purchase[]
+  contributions PnContribution[]
+  ovenSlots     OvenSlot[]
+}
+
+model House {
+  userId    String   @id @db.Text
+  createdAt DateTime @default(now())
+  readyAt   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Sugar {
+  userId    String   @id @db.Text
+  amount    Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Item {
+  id         String    @id @default(cuid())
+  userId     String    @db.Text
+  name       String
+  quantity   Int       @default(1)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@unique([userId, name])
+}
+
+model PointsNoel {
+  day       DateTime @id
+  targetPN  Int
+  currentPN Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contributions PnContribution[]
+}
+
+model PnContribution {
+  id        String   @id @default(cuid())
+  day       DateTime
+  userId    String   @db.Text
+  amountPN  Int
+  createdAt DateTime @default(now())
+
+  dayRec PointsNoel @relation(fields: [day], references: [day], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([day])
+  @@index([userId, day])
+}
+
+model UserXp {
+  userId    String   @id @db.Text
+  xp        Int      @default(0)
+  level     Int      @default(1)
+  max       Int      @default(155)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyShop {
+  day        DateTime @id
+  createdAt  DateTime @default(now())
+  seed       String?  @db.VarChar(64)
+
+  items DailyShopItem[]
+}
+
+model DailyShopItem {
+  id           String   @id @default(cuid())
+  shopDay      DateTime
+  name         String
+  price        Int
+  stock        Int?
+  limitPerUser Int?
+  metadata     Json?
+
+  shop      DailyShop @relation(fields: [shopDay], references: [day], onDelete: Cascade)
+  purchases Purchase[]
+
+  @@index([shopDay])
+  @@index([name])
+}
+
+model Purchase {
+  id          String   @id @default(cuid())
+  userId      String   @db.Text
+  itemName    String
+  pricePaid   Int
+  qty         Int      @default(1)
+  dailyItemId String?
+  createdAt   DateTime @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyItem DailyShopItem? @relation(fields: [dailyItemId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([dailyItemId])
+}
+
+enum OvenSlotState {
+  IDLE
+  COOKING
+  READY
+}
+
+model OvenSlot {
+  id        String        @id @default(cuid())
+  userId    String        @db.Text
+  index     Int
+  unlocked  Boolean       @default(false)
+
+  state      OvenSlotState @default(IDLE)
+  recipeName String?
+  startedAt  DateTime?
+  finishesAt DateTime?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, index])
+  @@index([userId])
+}

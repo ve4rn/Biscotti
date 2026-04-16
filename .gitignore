@@ -1,0 +1,52 @@
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+dist/
+
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# VSCode workspace
+.vscode/
+*.code-workspace
+
+# Transpiled maps
+*.map
+
+# OS crap
+.DS_Store
+Thumbs.db
+
+# Prisma
+prisma/migrations/
+prisma/dev.db
+dev.db
+*.sqlite
+*.db-shm
+*.db-wal
+
+# Cache
+.cache/
+tmp/
+temp/
+
+# PM2 / forever logs
+pids
+*.pid
+*.seed
+
+# Ignore generated prisma files if any
+prisma/generated/
+prisma/migrations/
+# Discord bot tokens safety
+token.txt
+credentials/
+secrets/
